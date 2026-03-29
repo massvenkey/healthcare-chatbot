@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Register - HealthBot Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header text-center">
+                <div class="health-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3 class="mb-0">Create Account</h3>
+                <p class="mb-0 opacity-75">Join HealthBot Pro for personalized healthcare assistance</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="full_name" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Full Name
+                                </label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" required 
+                                       placeholder="Enter your full name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-at me-2"></i>Username
+                                </label>
+                                <input type="text" class="form-control" id="username" name="username" required 
+                                       placeholder="Choose a username" pattern="[a-zA-Z0-9_]+" 
+                                       title="Username can only contain letters, numbers, and underscores">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>Email Address
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" required 
+                               placeholder="Enter your email address">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" required 
+                                   placeholder="Create a strong password" minlength="6">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <small>Password must be at least 6 characters long</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Confirm Password
+                        </label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required 
+                               placeholder="Confirm your password">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">
+                                I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> 
+                                and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="healthDisclaimer" required>
+                            <label class="form-check-label" for="healthDisclaimer">
+                                <strong>I understand that this AI system provides informational advice only and is not a substitute for professional medical care.</strong>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+                    
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">
+                                Sign In
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Security Features -->
+        <div class="row mt-4">
+            <div class="col-md-4 text-center">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <i class="fas fa-user-shield text-success" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 text-white">Privacy Protected</h6>
+                        <p class="small text-white opacity-75">Your data is encrypted and secure</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <i class="fas fa-history text-primary" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 text-white">Health History</h6>
+                        <p class="small text-white opacity-75">Track your consultations over time</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <i class="fas fa-mobile-alt text-warning" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 text-white">Mobile Friendly</h6>
+                        <p class="small text-white opacity-75">Access from any device, anywhere</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+});
+
+// Password strength indicator
+document.getElementById('password').addEventListener('input', function() {
+    const password = this.value;
+    const strengthText = document.getElementById('passwordStrength');
+    
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.match(/[a-z]/)) strength++;
+    if (password.match(/[A-Z]/)) strength++;
+    if (password.match(/[0-9]/)) strength++;
+    if (password.match(/[^A-Za-z0-9]/)) strength++;
+    
+    const strengthLevels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    const colors = ['danger', 'warning', 'info', 'primary', 'success'];
+    
+    if (!strengthText) {
+        const div = document.createElement('div');
+        div.id = 'passwordStrength';
+        div.className = 'small mt-1';
+        this.parentNode.parentNode.appendChild(div);
+    }
+    
+    if (password.length > 0) {
+        document.getElementById('passwordStrength').innerHTML = 
+            `<span class="text-${colors[strength-1]}">Password strength: ${strengthLevels[strength-1]}</span>`;
+    }
+});
+
+// Form validation
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const email = document.getElementById('email').value;
+    const username = document.getElementById('username').value;
+    
+    // Password match validation
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+        return false;
+    }
+    
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Please enter a valid email address!');
+        return false;
+    }
+    
+    // Username validation
+    const usernameRegex = /^[a-zA-Z0-9_]+$/;
+    if (!usernameRegex.test(username)) {
+        e.preventDefault();
+        alert('Username can only contain letters, numbers, and underscores!');
+        return false;
+    }
+    
+    // Password strength validation
+    if (password.length < 6) {
+        e.preventDefault();
+        alert('Password must be at least 6 characters long!');
+        return false;
+    }
+});
+
+// Real-time password confirmation
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (confirmPassword && password !== confirmPassword) {
+        this.setCustomValidity('Passwords do not match');
+        this.style.borderColor = '#ef4444';
+    } else {
+        this.setCustomValidity('');
+        this.style.borderColor = '#e2e8f0';
+    }
+});
+</script>
+{% endblock %}

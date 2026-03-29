@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}History - HealthBot Pro{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Consultation History
+                    </h4>
+                    <p class="mb-0 text-muted">Track your health consultations and symptoms over time</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>New Consultation
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if consultations %}
+                    <!-- Statistics Row -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                <h3 class="text-primary mb-1">{{ consultations|length }}</h3>
+                                <small class="text-muted">Total Consultations</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-danger bg-opacity-10 rounded">
+                                <h3 class="text-danger mb-1">
+                                    {% set severe_count = consultations|selectattr('2', 'equalto', 'severe')|list|length %}
+                                    {{ severe_count }}
+                                </h3>
+                                <small class="text-muted">Severe Cases</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                <h3 class="text-warning mb-1">
+                                    {% set moderate_count = consultations|selectattr('2', 'equalto', 'moderate')|list|length %}
+                                    {{ moderate_count }}
+                                </h3>
+                                <small class="text-muted">Moderate Cases</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                <h3 class="text-success mb-1">
+                                    {% set mild_count = consultations|selectattr('2', 'equalto', 'mild')|list|length %}
+                                    {{ mild_count }}
+                                </h3>
+                                <small class="text-muted">Mild Cases</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search and Filter -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" id="searchInput" placeholder="Search consultations...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="severityFilter">
+                                <option value="">All Severities</option>
+                                <option value="severe">Severe</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="mild">Mild</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="dateFilter">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Consultations Timeline -->
+                    <div class="timeline">
+                        {% for consultation in consultations %}
+                        <div class="consultation-item mb-4" data-severity="{{ consultation[2] }}" data-date="{{ consultation[5] }}" data-symptoms="{{ consultation[0].lower() }}">
+                            <div class="card border-start border-{{ 'danger' if consultation[2] == 'severe' else 'warning' if consultation[2] == 'moderate' else 'success' }} border-4">
+                                <div class="card-header bg-transparent">
+                                    <div class="row align-items-center">
+                                        <div class="col">
+                                            <h6 class="mb-1">
+                                                <i class="fas fa-calendar-alt me-2 text-muted"></i>
+                                                {{ consultation[5] }}
+                                            </h6>
+                                            <span class="severity-{{ consultation[2] }}">{{ consultation[2]|title }}</span>
+                                            {% if consultation[4] %}
+                                                <span class="badge bg-danger ms-2">
+                                                    <i class="fas fa-exclamation-triangle me-1"></i>Emergency
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-auto">
+                                            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#consultation{{ loop.index }}" aria-expanded="false">
+                                                <i class="fas fa-eye me-1"></i>View Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-comment-medical me-2 text-primary"></i>Your Input:</h6>
+                                        <p class="text-muted mb-0">{{ consultation[0] }}</p>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-diagnoses me-2 text-success"></i>Identified Symptoms:</h6>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% set symptoms = consultation[1] | from_json %}
+                                            {% for symptom in symptoms %}
+                                                <span class="badge bg-light text-dark border">{{ symptom }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+
+                                    <div class="collapse" id="consultation{{ loop.index }}">
+                                        <hr>
+                                        <h6><i class="fas fa-prescription-bottle-alt me-2 text-info"></i>Detailed Analysis:</h6>
+                                        <div class="assessment-details">
+                                            {% set assessment = consultation[2] | from_json %}
+                                            {% if assessment is iterable and assessment is not string %}
+                                                {% for item in assessment %}
+                                                <div class="row mb-3">
+                                                    <div class="col-sm-3">
+                                                        <span style="font-size: 1.5rem;">{{ item.emoji }}</span>
+                                                        <strong>{{ item.symptom }}</strong>
+                                                    </div>
+                                                    <div class="col-sm-9">
+                                                        <div class="mb-1">
+                                                            <strong>💊 Treatment:</strong> {{ item.tablet }}
+                                                        </div>
+                                                        <div class="mb-1">
+                                                            <strong>🍯 Food:</strong> {{ item.food }}
+                                                        </div>
+                                                        <div>
+                                                            <span class="severity-{{ item.severity }}">{{ item.severity|title }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <p class="text-muted">{{ assessment }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav aria-label="Consultation history navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                            <li class="page-item active">
+                                <span class="page-link">1</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                        </ul>
+                    </nav>
+
+                {% else %}
+                    <!-- Empty State -->
+                    <div class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-history fa-4x text-muted opacity-50"></i>
+                        </div>
+                        <h4 class="text-muted">No Consultation History</h4>
+                        <p class="text-muted mb-4">You haven't had any consultations yet. Start by describing your symptoms to get personalized health insights.</p>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus me-2"></i>Start First Consultation
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-download me-2"></i>Export Health Data
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Export your consultation history for your records or to share with healthcare providers.</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf me-2"></i>Export as PDF
+                    </button>
+                    <button class="btn btn-outline-success" onclick="exportToCSV()">
+                        <i class="fas fa-file-csv me-2"></i>Export as CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const severityFilter = document.getElementById('severityFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const consultationItems = document.querySelectorAll('.consultation-item');
+
+    // Search functionality
+    function filterConsultations() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedSeverity = severityFilter.value;
+        const selectedDate = dateFilter.value;
+
+        consultationItems.forEach(item => {
+            const symptoms = item.dataset.symptoms;
+            const severity = item.dataset.severity;
+            const date = new Date(item.dataset.date);
+            const now = new Date();
+
+            // Check search term
+            const matchesSearch = symptoms.includes(searchTerm) || searchTerm === '';
+
+            // Check severity filter
+            const matchesSeverity = selectedSeverity === '' || severity === selectedSeverity;
+
+            // Check date filter
+            let matchesDate = true;
+            if (selectedDate === 'today') {
+                matchesDate = date.toDateString() === now.toDateString();
+            } else if (selectedDate === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                matchesDate = date >= weekAgo;
+            } else if (selectedDate === 'month') {
+                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                matchesDate = date >= monthAgo;
+            }
+
+            // Show/hide item
+            if (matchesSearch && matchesSeverity && matchesDate) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Show no results message
+        const visibleItems = Array.from(consultationItems).filter(item => item.style.display !== 'none');
+        const noResultsMsg = document.getElementById('noResultsMsg');
+        
+        if (visibleItems.length === 0 && consultationItems.length > 0) {
+            if (!noResultsMsg) {
+                const msg = document.createElement('div');
+                msg.id = 'noResultsMsg';
+                msg.className = 'text-center py-4 text-muted';
+                msg.innerHTML = `
+                    <i class="fas fa-search fa-3x mb-3 opacity-50"></i>
+                    <h5>No consultations found</h5>
+                    <p>Try adjusting your search criteria.</p>
+                `;
+                document.querySelector('.timeline').appendChild(msg);
+            }
+            noResultsMsg.style.display = 'block';
+        } else if (noResultsMsg) {
+            noResultsMsg.style.display = 'none';
+        }
+    }
+
+    // Add event listeners
+    if (searchInput) {
+        searchInput.addEventListener('input', filterConsultations);
+    }
+    if (severityFilter) {
+        severityFilter.addEventListener('change', filterConsultations);
+    }
+    if (dateFilter) {
+        dateFilter.addEventListener('change', filterConsultations);
+    }
+
+    // Export functionality
+    window.exportToPDF = function() {
+        // This would integrate with a PDF library like jsPDF
+        alert('PDF export functionality would be implemented here');
+    };
+
+    window.exportToCSV = function() {
+        const consultations = [];
+        consultationItems.forEach(item => {
+            const date = item.dataset.date;
+            const severity = item.dataset.severity;
+            const symptoms = item.dataset.symptoms;
+            consultations.push([date, severity, symptoms]);
+        });
+
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Date,Severity,Symptoms\n";
+        
+        consultations.forEach(row => {
+            csvContent += row.map(field => `"${field}"`).join(",") + "\n";
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "health_consultations.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+});
+
+// Add floating action button for export
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.querySelectorAll('.consultation-item').length > 0) {
+        const fab = document.createElement('div');
+        fab.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        `;
+        fab.innerHTML = `
+            <button class="btn btn-primary rounded-circle" data-bs-toggle="modal" data-bs-target="#exportModal" title="Export Data">
+                <i class="fas fa-download"></i>
+            </button>
+        `;
+        document.body.appendChild(fab);
+    }
+});
+</script>
+{% endblock %}

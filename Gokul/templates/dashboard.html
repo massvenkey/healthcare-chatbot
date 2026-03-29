@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HealthBot Pro{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center p-4">
+                <h2 class="mb-3">
+                    <i class="fas fa-heartbeat text-danger me-2"></i>
+                    Welcome, {{ user_name }}!
+                </h2>
+                <p class="lead mb-0">How are you feeling today? Describe your symptoms and get instant AI-powered health insights.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Consultation Interface -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Health Consultation
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Symptom Input Form -->
+                <div class="mb-4">
+                    <label for="symptomInput" class="form-label">
+                        <i class="fas fa-stethoscope me-2"></i>Describe Your Symptoms
+                    </label>
+                    <div class="input-group">
+                        <textarea class="form-control" id="symptomInput" rows="3" 
+                                  placeholder="Example: I have a headache and fever since morning, feeling tired..."></textarea>
+                        <button class="btn btn-primary" type="button" id="consultBtn">
+                            <i class="fas fa-paper-plane me-2"></i>Analyze
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        Be as specific as possible. Include duration, severity, and any related symptoms.
+                    </div>
+                </div>
+                
+                <!-- Loading Animation -->
+                <div class="loading text-center p-4" id="loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Analyzing...</span>
+                    </div>
+                    <p class="mt-2">AI is analyzing your symptoms...</p>
+                </div>
+                
+                <!-- Results Container -->
+                <div id="resultsContainer" style="display: none;">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Analysis Complete:</strong> Here are your personalized health insights.
+                    </div>
+                    
+                    <!-- Emergency Warning -->
+                    <div id="emergencyWarning" class="alert alert-danger" style="display: none;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>⚠️ URGENT:</strong> Your symptoms may require immediate medical attention. Please consult a healthcare professional or call emergency services.
+                    </div>
+                    
+                    <!-- Symptoms Analysis -->
+                    <div id="symptomsAnalysis"></div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-outline-primary me-2" id="newConsultationBtn">
+                            <i class="fas fa-plus me-2"></i>New Consultation
+                        </button>
+                        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-history me-2"></i>View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Stats -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Your Health Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h3 class="text-primary mb-0" id="totalConsultations">{{ recent_consultations|length }}</h3>
+                            <small class="text-muted">Total Consultations</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success mb-0">24/7</h3>
+                        <small class="text-muted">AI Available</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Consultations -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if recent_consultations %}
+                    {% for consultation in recent_consultations %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0">
+                            <span class="severity-{{ consultation[2] }}">{{ consultation[2]|title }}</span>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">{{ consultation[0][:50] }}{% if consultation[0]|length > 50 %}...{% endif %}</h6>
+                            <small class="text-muted">{{ consultation[3] }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="text-center">
+                        <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline-primary">
+                            View All History
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-comments fa-3x mb-3 opacity-50"></i>
+                        <p>No consultations yet. Start by describing your symptoms above!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Health Tips -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Health Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-tint text-primary me-2"></i>Stay Hydrated</h6>
+                    <small class="text-muted">Drink at least 8 glasses of water daily for optimal health.</small>
+                </div>
+                <div class="mb-3">
+                    <h6><i class="fas fa-moon text-secondary me-2"></i>Get Quality Sleep</h6>
+                    <small class="text-muted">Aim for 7-9 hours of sleep each night for better recovery.</small>
+                </div>
+                <div class="mb-3">
+                    <h6><i class="fas fa-running text-success me-2"></i>Stay Active</h6>
+                    <small class="text-muted">Regular exercise boosts immunity and mental health.</small>
+                </div>
+                <div>
+                    <h6><i class="fas fa-apple-alt text-warning me-2"></i>Eat Balanced</h6>
+                    <small class="text-muted">Include fruits, vegetables, and proteins in your daily diet.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const symptomInput = document.getElementById('symptomInput');
+    const consultBtn = document.getElementById('consultBtn');
+    const loading = document.getElementById('loading');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const emergencyWarning = document.getElementById('emergencyWarning');
+    const symptomsAnalysis = document.getElementById('symptomsAnalysis');
+    const newConsultationBtn = document.getElementById('newConsultationBtn');
+
+    // Consultation function
+    consultBtn.addEventListener('click', function() {
+        const symptoms = symptomInput.value.trim();
+        
+        if (!symptoms) {
+            alert('Please describe your symptoms first.');
+            symptomInput.focus();
+            return;
+        }
+
+        // Show loading
+        consultBtn.disabled = true;
+        loading.classList.add('show');
+        resultsContainer.style.display = 'none';
+
+        // Make API call
+        fetch('/consult', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ symptoms: symptoms })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Hide loading
+            loading.classList.remove('show');
+            consultBtn.disabled = false;
+
+            if (data.success) {
+                displayResults(data);
+            } else {
+                alert(data.error || 'An error occurred. Please try again.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            loading.classList.remove('show');
+            consultBtn.disabled = false;
+            alert('Network error. Please check your connection and try again.');
+        });
+    });
+
+    // Display results function
+    function displayResults(data) {
+        const { assessments, severity, emergency } = data;
+
+        // Show emergency warning if needed
+        if (emergency || severity === 'severe') {
+            emergencyWarning.style.display = 'block';
+        } else {
+            emergencyWarning.style.display = 'none';
+        }
+
+        // Build symptoms analysis HTML
+        let html = '<div class="row">';
+        
+        assessments.forEach((assessment, index) => {
+            html += `
+                <div class="col-md-6 mb-3">
+                    <div class="symptom-card">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="me-2" style="font-size: 1.5rem;">${assessment.emoji}</span>
+                            <h6 class="mb-0">${assessment.symptom}</h6>
+                            <span class="ms-auto severity-${assessment.severity}">${assessment.severity}</span>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <strong><i class="fas fa-pills text-primary me-2"></i>Treatment:</strong>
+                            <span class="text-muted">${assessment.tablet}</span>
+                        </div>
+                        
+                        <div>
+                            <strong><i class="fas fa-utensils text-success me-2"></i>Recommended:</strong>
+                            <span class="text-muted">${assessment.food}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        
+        // Add general advice
+        html += `
+            <div class="alert alert-warning mt-3">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Reminders:</h6>
+                <ul class="mb-0">
+                    <li>This AI analysis is for informational purposes only</li>
+                    <li>Always consult a qualified healthcare professional for proper diagnosis</li>
+                    <li>If symptoms persist or worsen, seek medical attention immediately</li>
+                    <li>Keep track of your symptoms and their progression</li>
+                </ul>
+            </div>
+        `;
+
+        symptomsAnalysis.innerHTML = html;
+        resultsContainer.style.display = 'block';
+        
+        // Update total consultations counter
+        const currentCount = parseInt(document.getElementById('totalConsultations').textContent);
+        document.getElementById('totalConsultations').textContent = currentCount + 1;
+        
+        // Scroll to results
+        resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // New consultation button
+    newConsultationBtn.addEventListener('click', function() {
+        symptomInput.value = '';
+        resultsContainer.style.display = 'none';
+        symptomInput.focus();
+    });
+
+    // Enter key support
+    symptomInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+            consultBtn.click();
+        }
+    });
+
+    // Auto-resize textarea
+    symptomInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+});
+
+// Sample symptoms for quick testing (remove in production)
+const sampleSymptoms = [
+    "I have a headache and fever",
+    "Stomach pain and nausea since morning",
+    "Chest pain and difficulty breathing",
+    "Sore throat and runny nose",
+    "Back pain and muscle aches"
+];
+
+// Add sample symptom buttons for testing
+document.addEventListener('DOMContentLoaded', function() {
+    const symptomInput = document.getElementById('symptomInput');
+    
+    // Add quick sample buttons
+    const quickSamplesDiv = document.createElement('div');
+    quickSamplesDiv.className = 'mb-3';
+    quickSamplesDiv.innerHTML = `
+        <small class="text-muted">Quick examples:</small><br>
+        ${sampleSymptoms.map((symptom, index) => 
+            `<button class="btn btn-sm btn-outline-secondary me-1 mb-1" onclick="document.getElementById('symptomInput').value='${symptom}'">${symptom}</button>`
+        ).join('')}
+    `;
+    
+    symptomInput.parentNode.insertBefore(quickSamplesDiv, symptomInput.parentNode.querySelector('.form-text'));
+});
+</script>
+{% endblock %}
